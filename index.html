@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>茶马古道村落统计图</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'SimSun', Arial, sans-serif;
+            background: linear-gradient(to bottom, #f5f5dc, #d2b48c); /* 茶马古道主题背景 */
+        }
+        #map {
+            width: 90%;
+            height: 600px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px auto;
+            border: 2px solid #8b4513; /* 茶马古道主题边框 */
+        }
+        #controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        #pauseButton {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #8b4513; /* 茶马古道主题按钮颜色 */
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        #pauseButton:hover {
+            background-color: #a0522d;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div id="controls">
+        <button id="pauseButton">暂停</button>
+    </div>
+    <script>
+        var chart = echarts.init(document.getElementById('map'));
+        chart.showLoading();
+
+        fetch('./中国_市.geojson')
+            .then(response => {
+                if (!response.ok) {
+                    console.error('中国_市.geojson 加载失败，状态码:', response.status);
+                    throw new Error('中国_市.geojson 加载失败');
+                }
+                return response.json();
+            })
+            .then(geoJson => {
+                chart.hideLoading();
+
+                echarts.registerMap('China', geoJson);
+
+                var data = [
+                    { year: 2010, value: 2730000 },
+                    { year: 2011, value: 2500000 },
+                    { year: 2012, value: 2300000 },
+                    { year: 2013, value: 2100000 },
+                    { year: 2014, value: 1900000 },
+                    { year: 2015, value: 1700000 },
+                    { year: 2016, value: 1500000 },
+                    { year: 2017, value: 1200000 },
+                    { year: 2018, value: 800000 },
+                    { year: 2019, value: 500000 },
+                    { year: 2020, value: 367000 }
+                ];
+
+                const mapOption = {
+                    title: {
+                        text: '中国村落数量变化（2010-2020）',
+                        left: 'center',
+                        textStyle: {
+                            fontSize: 20,
+                            fontWeight: 'bold',
+                            color: '#8b4513' /* 茶马古道主题标题颜色 */
+                        }
+                    },
+                    visualMap: {
+                        left: 'right',
+                        min: 367000,
+                        max: 2730000,
+                        inRange: {
+                            color: ['#f5deb3', '#deb887', '#d2b48c', '#a0522d', '#8b4513'] /* 茶马古道主题颜色渐变 */
+                        },
+                        text: ['多', '少'],
+                        calculable: true,
+                        textStyle: {
+                            color: '#8b4513',
+                            fontSize: 14
+                        }
+                    },
+                    geo: {
+                        map: 'China',
+                        roam: true,
+                        itemStyle: {
+                            areaColor: '#f5f5dc',
+                            borderColor: '#8b4513',
+                            borderWidth: 1
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                areaColor: '#deb887',
+                                borderColor: '#a0522d',
+                                borderWidth: 1.5
+                            }
+                        }
+                    },
+                    series: [] // 删除点相关的 series
+                };
+
+                const barOption = {
+                    title: {
+                        text: '中国村落数量变化（2010-2020）',
+                        left: 'center',
+                        textStyle: {
+                            fontSize: 22,
+                            fontWeight: 'bold',
+                            color: '#8b4513'
+                        }
+                    },
+                    xAxis: {
+                        type: 'value',
+                        name: '村落数量',
+                        nameTextStyle: {
+                            fontSize: 16,
+                            color: '#8b4513',
+                            fontWeight: 'bold'
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#8b4513',
+                                width: 2
+                            }
+                        },
+                        axisLabel: {
+                            fontSize: 14,
+                            color: '#8b4513'
+                        }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: data.map(item => item.year.toString()),
+                        axisLabel: {
+                            rotate: 30,
+                            fontSize: 14,
+                            color: '#8b4513',
+                            fontWeight: 'bold'
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#8b4513',
+                                width: 2
+                            }
+                        }
+                    },
+                    series: {
+                        type: 'bar',
+                        id: 'population',
+                        data: data.map(item => item.value),
+                        universalTransition: true,
+                        itemStyle: {
+                            color: '#deb887',
+                            borderColor: '#8b4513',
+                            borderWidth: 1
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                color: '#a0522d'
+                            }
+                        }
+                    }
+                };
+
+                const lineOption = {
+                    title: {
+                        text: '中国村落数量变化（2010-2020）',
+                        left: 'center',
+                        textStyle: {
+                            fontSize: 22,
+                            fontWeight: 'bold',
+                            color: '#8b4513'
+                        }
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(50,50,50,0.8)',
+                        textStyle: {
+                            fontSize: 14,
+                            color: '#fff'
+                        }
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: data.map(item => item.year),
+                        axisLabel: {
+                            rotate: 30,
+                            fontSize: 14,
+                            color: '#8b4513',
+                            fontWeight: 'bold'
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#8b4513',
+                                width: 2
+                            }
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '村落数量',
+                        nameTextStyle: {
+                            fontSize: 16,
+                            color: '#8b4513',
+                            fontWeight: 'bold'
+                        },
+                        axisLabel: {
+                            formatter: '{value}',
+                            fontSize: 14,
+                            color: '#8b4513'
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#8b4513',
+                                width: 2
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            type: 'line',
+                            data: data.map(item => item.value),
+                            smooth: true,
+                            areaStyle: {
+                                color: 'rgba(210,180,140,0.4)' // 更明显的区域颜色
+                            },
+                            itemStyle: {
+                                color: '#8b4513'
+                            },
+                            lineStyle: {
+                                width: 3,
+                                color: '#8b4513'
+                            },
+                            emphasis: {
+                                itemStyle: {
+                                    color: '#a0522d'
+                                }
+                            }
+                        }
+                    ]
+                };
+
+                let currentOption = mapOption;
+                let isPaused = false;
+                chart.setOption(mapOption);
+
+                const options = [mapOption, barOption, lineOption];
+                let currentIndex = 0;
+
+                function switchOption() {
+                    if (!isPaused) {
+                        currentIndex = (currentIndex + 1) % options.length;
+                        chart.setOption(options[currentIndex], true);
+                    }
+                }
+
+                setInterval(switchOption, 3000); // 切换时间改为 3 秒
+
+                document.getElementById('pauseButton').addEventListener('click', function () {
+                    isPaused = !isPaused;
+                    this.innerText = isPaused ? '继续' : '暂停';
+                });
+            })
+            .catch(error => {
+                console.error('加载地图数据失败:', error);
+                alert('加载地图数据失败，请检查文件路径或网络连接。');
+            });
+    </script>
+</body>
+</html>
